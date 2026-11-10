@@ -14,8 +14,8 @@ class Assembler():
         self.registers = {}
         self.macros = {}
         for i in range(num_reg):
-            self.registers["r" + str(i)] = format(i, "04b")
-
+            self.registers["r" + str(i)] = utils.int_to_bits(i, 4)
+            
         functions = ["macro"]
 
         # Initialize the ISA lists
@@ -27,6 +27,10 @@ class Assembler():
     # turns it into a list of strings
 
     def read_file(self, file: str):
+        self.constants = {}
+        self.labels = {}
+        self.macros = {}
+
         cleaned = []
         with open(file, "r") as f:
             for line in f:
@@ -59,12 +63,12 @@ class Assembler():
                 parts[i] = self.registers[parts[i]]
 
             elif parts[i].startswith("0x"):
+                print(parts[i])
                 value = int(parts[i], 16)
                 if value > 255:
-                    raise SyntaxError(value + " is not valid 8 bit number.")
-                parts[i] = format(value, "08b")
-
-
+                    raise SyntaxError(str(value) + " is not valid 8 bit number.")
+                parts[i] = utils.int_to_bits(value, 8)
+                print(parts[i])
 
         # Puts everything together
 
@@ -81,13 +85,15 @@ class Assembler():
 
         elif word == ".equ":
             name = line[1]
-            value = line[2]
+            value = int(line[2], 16)
             self.constants[name] = value
         
-        elif line[-1] in self.labels or line[-1] in self.constants:
-            line[-1] = format(self.labels[line[-1]], "08b")
+        elif line[-1] in self.labels:
+            line[-1] = utils.int_to_bits(self.labels[line[-1]], 8)
             return line
-
+        elif line[-1] in self.constants:
+            line[-1] = utils.int_to_bits(self.constants[line[-1]], 8)
+            return line
         elif word == ".byte":
             for value in line[1:]:
                 pass
@@ -192,6 +198,11 @@ class Assembler():
         # Expands any pseudos that currently reside in the program
         for line in prog:
             parts = line.split()
+
+            for i in range(1, len(parts)):
+                if parts[i].isdigit():
+                    int_part = int(parts[i])
+                    parts[i] = hex(int_part)
             
             for inst in self.expand_psuedos(parts):
                 expanded.append(inst)
@@ -205,7 +216,6 @@ class Assembler():
                 labels_resolved.append(new_line)
 
         print(self.constants)
-        print(labels_resolved)
 
         # Formats every line into binary
         formatted = []

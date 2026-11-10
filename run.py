@@ -6,13 +6,14 @@ num_reg = 16
 cells = 256
 display_width = 128
 display_height = 128
+font_scale = 1
 
-cpu = CPU(bit_len, num_reg, cells, display_width, display_height)
+cpu = CPU(bit_len, num_reg, cells, display_width, display_height, font_scale)
 
-version = "beta 1.3"
+version = "beta 2.0"
 
 print("Running: EthanOS, ver. " + version)
-print("Current Resoltion: " + str(display_width) + "x" + str(display_height))
+print("Current Resolution: " + str(display_width) + "x" + str(display_height))
 
 commands = ["exit", "run", "read"]
 

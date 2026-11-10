@@ -11,7 +11,7 @@ import programs.isa as isa
 
 class CPU():
 
-    def __init__(self, bit_len, num_reg, cells_per_bank, display_width, display_height):
+    def __init__(self, bit_len, num_reg, cells_per_bank, display_width, display_height, char_scale):
         
         # Initialize bit information and registers
         
@@ -28,8 +28,7 @@ class CPU():
         self.alu = ALU(bit_len)
         self.reg_file = RegFile
         self.reg_file.init(self.num_registers, bit_len)
-        self.display = Display()
-        self.display.draw_pixel(0, 0, 1)
+        self.display = Display(char_scale)
 
         # Initialize all program-related information
 
