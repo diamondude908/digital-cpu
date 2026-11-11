@@ -12,8 +12,12 @@ cpu = CPU(bit_len, num_reg, cells, display_width, display_height, font_scale)
 
 version = "beta 2.0"
 
-print("Running: EthanOS, ver. " + version)
-print("Current Resolution: " + str(display_width) + "x" + str(display_height))
+os_message = "Running: EthanOS, ver. " + version
+res_message = "Current Resolution: " + str(display_width) + "x" + str(display_height)
+
+cpu.display.push_text(os_message)
+cpu.display.push_text(res_message)
+cpu.display.line_chars = []
 
 commands = ["exit", "run", "read"]
 
@@ -24,8 +28,11 @@ def run_program(program):
 
 def shell_loop():
     while True:
-        user_input = input(">>> ").lower()
-        parts = user_input.split()
+        #console_input = input(">>> ").lower()
+        print("Awaiting command from the display...")
+        command = cpu.display.command_queue.get()
+        command = command.lower()
+        parts = command.split()
         command = parts[0]
         arg = None
 
@@ -42,12 +49,11 @@ def shell_loop():
                 case "read":
                     print(cpu.reg_file.read(arg))
 
-        print("To exit, type in exit into the the text field.")
+        cpu.display.push_text("Type 'exit' to leave the console.")
 
 shell_thread = threading.Thread(target=shell_loop, daemon=True)
 shell_thread.start()
 
-print("starting window")
+print("Starting display...")
 cpu.display.run_window()
-print("window loop ended")
     

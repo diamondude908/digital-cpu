@@ -39,10 +39,10 @@ bin_opcodes = {
 pseudos = {
     # Jump operations
 
-    "JZ": [["JMP", "0010", "label"]],
-    "JNZ": [["JMP", "0011", "label"]],
-    "JC": [["JMP", "0100", "label"]],
-    "JNC": [["JMP", "0101", "label"]],
+    "JZ": [["JMP", "0001", "label"]],
+    "JNZ": [["JMP", "0010", "label"]],
+    "JC": [["JMP", "0011", "label"]],
+    "JNC": [["JMP", "0100", "label"]],
 
     # ALU based operations
 
@@ -64,6 +64,7 @@ pseudos = {
     "DRAW": [["DIS", "0000", "dest", "src1"]],
     "ERASE": [["DIS", "0001", "dest", "src1"]],
     "CLRS": [["DIS", "0010", "r0", "r0"]],
+    "FILL": [["DIS", "0011", "r0", "r0"]],
 
     # Miscellaneous operations
 

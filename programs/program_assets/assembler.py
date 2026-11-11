@@ -1,4 +1,4 @@
-import programs.isa as isa
+import programs.program_assets.isa as isa
 import global_defs as utils
 
 class Assembler():
@@ -63,12 +63,10 @@ class Assembler():
                 parts[i] = self.registers[parts[i]]
 
             elif parts[i].startswith("0x"):
-                print(parts[i])
                 value = int(parts[i], 16)
                 if value > 255:
                     raise SyntaxError(str(value) + " is not valid 8 bit number.")
                 parts[i] = utils.int_to_bits(value, 8)
-                print(parts[i])
 
         # Puts everything together
 

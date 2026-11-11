@@ -1,18 +1,22 @@
 import components.memory as Memory
-from programs.assembler import Assembler
+from programs.program_assets.assembler import Assembler
 import global_defs as utils
 import components.program_counter as Pc
 import components.register_file as RegFile
 from components.alu import ALU
 from components.display import Display
-import programs.isa as isa
+import programs.program_assets.isa as isa
 
 # CPU class
 
 class CPU():
 
     def __init__(self, bit_len, num_reg, cells_per_bank, display_width, display_height, char_scale):
+
+        # TURN ON DEBUBG MODE 
         
+        self.debug = False
+
         # Initialize bit information and registers
         
         self.bit_len = bit_len
@@ -81,6 +85,7 @@ class CPU():
         result = None
         flags = None
 
+        reg_dest = self.reg_file.read(dest)
         reg_a = self.reg_file.read(src1)
         reg_b = self.reg_file.read(src2)
         int_reg_a = self.utils.bits_to_int(reg_a)
@@ -111,6 +116,8 @@ class CPU():
                         self.display.draw_pixel(int_reg_b, int_reg_a, 0)
                     case "0010": 
                         self.display.clear()
+                    case "0011":
+                        self.display.fill_screen()
             
             case "LD":
                 mem_val = self.memory.read(src)
@@ -121,8 +128,8 @@ class CPU():
                 result = self.reg_file.operate("LDI", dest, src)
 
             case "CMP":
-                _, flags = self.alu.operate("CMP", dest, reg_a, reg_b)
-
+                _, flags = self.alu.operate("CMP", src2, reg_dest, reg_a)
+                
             case "STR": 
                 self.memory.write(mem_dest, reg_b)
 
@@ -137,7 +144,6 @@ class CPU():
                 if jump_conditions[dest]:
                     address = int(src1 + src2, 2)
                     self.pc.jump(address -1)
-
             case "HLT":
                 self.halted = True
 
@@ -160,7 +166,7 @@ class CPU():
         op, dest, src1, src2 = self.assemble_instruction(self.program[count])
 
         out = self.execute_instruction(op, dest, src1, src2)
-        if out:
+        if out and self.debug:
             print(out)
         self.pc.increment()
 
@@ -169,12 +175,17 @@ class CPU():
     def run(self):
         while self.pc.counter < self.pc.prog_len and not self.halted:
             self.step()
-            if self.cycles > 200:
-                print("Program exceeded 200 cycles.")
-                break
+            #if self.limit_cycles(200):
+                #break
         else:
             print("Program finished in " + str(self.cycles) + " cycles!")
-            
+            self.display.clear()
+
+    def limit_cycles(self, cycles):
+        if self.cycles > cycles:
+            print("Program exceeded 200 cycles.")
+            return True
+        return False
 
 
 

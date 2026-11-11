@@ -1,24 +1,25 @@
 ;Loads in the values
 
-.equ LOOP 3
+.equ RES 128
 
 .macro load_stuff
-LDI r1 LOOP
-LDI r4 0
-LDI r5 3
+LDI r1 RES
 .endmacro
 
 .macro cycle reg
 INC reg
+DRAW reg r0
 DEC r1
 .endmacro
 
 CLRS
+DRAW r0 r0
 load_stuff
 
 jump:
-cycle r8
-JZ jump
+cycle r3
+JNZ jump
+
 
 
 

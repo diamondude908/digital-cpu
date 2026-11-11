@@ -93,7 +93,11 @@ class ALU:
         return result
 
     def compare(self, a, b):
-        _, flags = self.subtract(a, b)
+        result, carry = self.subtract(a, b)
+        flags = {
+            "Z": result == self.utils.binary("00000000"),
+            "C": carry
+        }
         return None, flags
 
 
@@ -101,6 +105,7 @@ class ALU:
         result = []
         carry = False
         write_address = dest
+        comp_flags = None
 
         match operation:
                 case "ADD":
@@ -117,7 +122,7 @@ class ALU:
                     result, carry = self.shift(dest, src2)
                     write_address = src1
                 case "CMP":
-                    _, flags = self.compare(src1, src2)
+                    _, comp_flags = self.compare(src1, src2)
                 case "NOT":
                     result = self.get_inverse(src1)
                 case _:
@@ -129,7 +134,10 @@ class ALU:
             "Z": not any(result),
             "C": carry
         }
-            
+
+        if comp_flags:
+            flags = comp_flags
+        
         return result, flags
 
 

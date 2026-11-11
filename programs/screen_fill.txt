@@ -1,0 +1,20 @@
+.equ RES 128
+
+CLRS
+LDI r2 RES
+LDI r4 0  
+
+row:
+LDI r3 0
+
+column:
+
+DRAW r3 r4
+INC r3 
+CMP r3 r2
+
+JNZ column
+
+INC r4 
+CMP r4 r2
+JNZ row
