@@ -45,10 +45,17 @@ def shell_loop():
                     cpu.display.running = False
                     break
                 case "run":
+                    cpu.display.clear()
+                    cpu.display.cursor_on = False
                     run_program(arg)
+                    
                 case "read":
                     print(cpu.reg_file.read(arg))
 
+        while not cpu.display.escape_pressed:
+            pass
+        cpu.display.escape_pressed = False
+        cpu.reset()
         cpu.display.push_text("Type 'exit' to leave the console.")
 
 shell_thread = threading.Thread(target=shell_loop, daemon=True)

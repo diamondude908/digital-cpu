@@ -13,7 +13,7 @@ class CPU():
 
     def __init__(self, bit_len, num_reg, cells_per_bank, display_width, display_height, char_scale):
 
-        # TURN ON DEBUBG MODE 
+        # TOGGLE DEBUG MODE 
         
         self.debug = False
 
@@ -38,7 +38,10 @@ class CPU():
 
         self.halted = False
         self.cycles = 0
-        self.flags = {}
+        self.flags = {
+            "Z": False,
+            "C": False
+        }
         self.program = []
         self.assembler = Assembler(bit_len, num_reg)
         self.jump_num = 0
@@ -118,6 +121,8 @@ class CPU():
                         self.display.clear()
                     case "0011":
                         self.display.fill_screen()
+                    case _:
+                        RuntimeError(dest + " is not a valid display mode.")
             
             case "LD":
                 mem_val = self.memory.read(src)
@@ -133,17 +138,30 @@ class CPU():
             case "STR": 
                 self.memory.write(mem_dest, reg_b)
 
-            case "JMP": 
+            case "JMP":
+                jump_to = None
                 jump_conditions = {
                     "0000": True,
                     "0001": self.flags["Z"],
                     "0010": not self.flags["Z"],
                     "0011": self.flags["C"],
-                    "0100": not self.flags["C"]
+                    "0100": not self.flags["C"],
+                    "0101": False,
+                    "0110": False
                 }
+
+                if dest == "0101":
+                    self.pc.push_return(self.pc.counter + 1)
+                    jump_to = int(src1 + src2, 2)
+                elif dest == "0110":
+                    jump_to = self.pc.pop_return()
+            
                 if jump_conditions[dest]:
-                    address = int(src1 + src2, 2)
-                    self.pc.jump(address -1)
+                    jump_to = int(src1 + src2, 2)
+
+                if jump_to is not None:
+                    self.pc.jump(jump_to -1)
+                    
             case "HLT":
                 self.halted = True
 
@@ -179,13 +197,20 @@ class CPU():
                 #break
         else:
             print("Program finished in " + str(self.cycles) + " cycles!")
-            self.display.clear()
+
 
     def limit_cycles(self, cycles):
         if self.cycles > cycles:
             print("Program exceeded 200 cycles.")
             return True
         return False
+
+    def reset(self):
+        self.halted = False
+        self.flags = {"Z": False, "C": False}
+        self.cycles = 0
+        self.pc.counter = 0
+        self.reg_file.init(self.num_registers, self.bit_len)
 
 
 

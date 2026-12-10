@@ -75,28 +75,60 @@ class Assembler():
 
         return new_line
 
-    def resolve_operands(self, word, line, prog):
-        if word.endswith(":"):
-            name = line[0][:-1]
-            self.labels[name] = len(prog)
-            return
+    def cycle_labels(self, list):
+        first_cycle = []
+        second_cycle = []
+        cycle = 1
 
-        elif word == ".equ":
-            name = line[1]
-            value = int(line[2], 16)
-            self.constants[name] = value
-        
-        elif line[-1] in self.labels:
-            line[-1] = utils.int_to_bits(self.labels[line[-1]], 8)
-            return line
-        elif line[-1] in self.constants:
-            line[-1] = utils.int_to_bits(self.constants[line[-1]], 8)
-            return line
-        elif word == ".byte":
-            for value in line[1:]:
-                pass
-        else:
-            return line
+        for line in list:
+            word = line[0]
+            new_line = self.resolve_labels(word, line, first_cycle, cycle)
+            if new_line:
+                first_cycle.append(new_line)
+
+        cycle += 1
+
+        for line in first_cycle:
+            word = line[0]
+            new_line = self.resolve_labels(word, line, second_cycle, cycle)
+            if new_line:
+                second_cycle.append(new_line)
+
+        return first_cycle
+
+    def resolve_labels(self, word, line, prog, cycle):
+
+        if cycle == 1:
+            if word.endswith(":"):
+                if word not in self.labels:
+                    name = line[0][:-1]
+                    self.labels[name] = len(prog)
+                return
+
+            elif word == ".equ":
+                name = line[1]
+                value = int(line[2], 16)
+                self.constants[name] = value
+                return
+            
+            elif word == ".byte":
+                for value in line[1:]:
+                    pass
+
+            else:
+                return line
+
+        elif cycle == 2:
+            if line[-1] in self.labels:
+                line[-1] = utils.int_to_bits(self.labels[line[-1]], 8)
+                return line
+            
+            elif line[-1] in self.constants:
+                line[-1] = utils.int_to_bits(self.constants[line[-1]], 8)
+                return line
+            
+            else:
+                return line
 
     def expand_macros(self, lines):
         body_lines = []
@@ -127,7 +159,7 @@ class Assembler():
                 macro_lines = self.macros[current_macro][1]
                 args = parts[1:]
                 if len(args) != len(params):
-                    raise SyntaxError("Macro " + current_macro + " expects " + len(params) + " arguements.") 
+                    raise RuntimeError("Macro " + current_macro + " expects " + str(len(params)) + " arguements.") 
 
                 for macro_line in macro_lines:
                     new_parts = []
@@ -206,17 +238,12 @@ class Assembler():
                 expanded.append(inst)
 
         # Resolves any labels that need to be dealt with
-        for line in expanded:
-            word = line[0]
-            
-            new_line = self.resolve_operands(word, line, labels_resolved)
-            if new_line:
-                labels_resolved.append(new_line)
 
-        print(self.constants)
+        labels_resolved = self.cycle_labels(expanded)
 
         # Formats every line into binary
         formatted = []
+
         for inst in labels_resolved:
             formatted.append(self.format_line(inst))
         return formatted

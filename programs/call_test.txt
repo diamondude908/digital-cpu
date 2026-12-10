@@ -1,0 +1,18 @@
+LDI r1 20
+LDI r2 100
+
+; Adds 20 to r3 until it equals 100, at which point it exits the loop.
+
+loop:
+CAL my_function
+CMP r3 r2
+JNZ loop
+
+HLT
+
+; Add function
+
+my_function:
+ADD r3 r3 r1
+DRAW r3 r3
+RET

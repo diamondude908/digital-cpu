@@ -25,6 +25,8 @@ class Display():
 
         self.cursor_x = 2
         self.cursor_y = 6
+        self.cursor_on = True
+
         self.line_ends = []
         self.last_line = ""
         self.line_chars = []
@@ -33,6 +35,7 @@ class Display():
 
         self.last_key = 0
         self.char_codes = isa.char_codes
+        self.escape_pressed = False
         
 
         self.pixels = []
@@ -62,7 +65,12 @@ class Display():
                     self.running = False
                 elif event.type == pygame.KEYDOWN:
                     self.resolve_keys(event.key, event.unicode)
-                    self.print_char()
+
+                    if self.last_key == "ESCAPE":
+                        self.reset_console()
+                        self.escape_pressed = True
+                    else:
+                        self.print_char()
 
 
             big_size = (self.width * self.scale, self.height * self.scale)
@@ -71,7 +79,7 @@ class Display():
             
             # Code for the cursor's flash
 
-            if int(time.time() * 2) % 2 == 0:
+            if int(time.time() * 2) % 2 == 0 and self.cursor_on:
                 rect = pygame.Rect(self.cursor_x * self.scale,
                 (self.cursor_y + 4) * self.scale, 3 * self.scale,self.scale)
                 pygame.draw.rect(self.window, self.on_color, rect)
@@ -98,6 +106,18 @@ class Display():
             for x in range(self.width):
                 self.pixels[y][x] = 0
         self.canvas.fill(self.off_color)
+
+    def reset_console(self):
+        self.clear()
+        self.cursor_x = 2
+        self.cursor_y = 6
+        self.cursor_on = True
+        self.line_ends = []
+        self.last_line = ""
+        self.line_chars = []
+
+        while not self.command_queue.empty():
+            self.command_queue.get()
 
     def fill_screen(self):
         for y in range(self.height):
@@ -199,3 +219,4 @@ class Display():
         text = text.upper()
         self.draw_text(text, self.cursor_x, self.cursor_y)
         self.new_line()
+        self.line_chars = []
